@@ -18,7 +18,7 @@ export const SERVER_VERSION = (
  * The UniFi Protect API version the tools follow. The README and CLAUDE.md
  * state it too; tests/docs-drift.test.ts keeps them equal to this.
  */
-export const PROTECT_API_VERSION = "7.4.118";
+export const PROTECT_API_VERSION = "7.4.119";
 
 /**
  * Whether Protect version `version` is older than `than`, by semver
