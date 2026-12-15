@@ -167,7 +167,7 @@ describe("device tools - read-only mode", () => {
   }
 });
 
-describe("device tools - descriptions (7.4.99)", () => {
+describe("device tools - descriptions (7.4.118)", () => {
   const { server, configs } = createMockServer();
   const client = createMockClient();
   registerDeviceTools(server, client, false);
@@ -183,11 +183,11 @@ describe("device tools - descriptions (7.4.99)", () => {
   });
 
   for (const cfg of _DEVICE_CONFIGS) {
-    it(`${cfg.singular} returns text references 7.4.99, not 7.3.47`, () => {
-      expect(cfg.returns).toContain("7.4.99");
-      expect(cfg.returns).not.toContain("7.3.47");
-      expect(desc(`protect_list_${cfg.plural}`)).toContain("7.4.99");
-      expect(desc(`protect_get_${cfg.singular}`)).toContain("7.4.99");
+    it(`${cfg.singular} returns text references 7.4.118, not 7.4.99`, () => {
+      expect(cfg.returns).toContain("7.4.118");
+      expect(cfg.returns).not.toContain("7.4.99");
+      expect(desc(`protect_list_${cfg.plural}`)).toContain("7.4.118");
+      expect(desc(`protect_get_${cfg.singular}`)).toContain("7.4.118");
     });
   }
 
@@ -222,12 +222,14 @@ describe("device tools - descriptions (7.4.99)", () => {
     expect(hint).toContain("409");
   });
 
-  it("fob get description lists hasKeypad inside featureFlags and drops backlight fields", () => {
+  it("fob get description lists hasKeypad inside featureFlags, the 7.4.118 indicator settings, and no backlight fields", () => {
     const d = desc("protect_get_fob");
     expect(d).toContain("featureFlags (buttons[], hasKeypad)");
     expect(d).not.toContain("backlightEnabled");
     expect(d).not.toContain("backlightBrightness");
-    expect(d).toContain("keypadSettings (beepEnabled, beepVolume)");
+    expect(d).toContain(
+      "keypadSettings (beepEnabled, beepVolume, armIndicatorEnabled, armIndicatorInterval, armIndicatorBrightness, nightIndicatorEnabled, nightIndicatorInterval, nightIndicatorBrightness)"
+    );
   });
 
   for (const singular of ["link_station", "alarm_hub"]) {

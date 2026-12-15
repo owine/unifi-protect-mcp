@@ -1,6 +1,6 @@
 # UniFi Protect MCP Server
 
-An MCP (Model Context Protocol) server that exposes UniFi Protect's Integration REST API as tools for Claude Code and other MCP clients. Aligned with UniFi Protect API **7.4.99**, with tools covering cameras, lights, sensors, chimes, viewers, sirens, fobs, relays, speakers, bridges, link stations, alarm hubs, arm profiles, live views, files, users, point-of-sale events, NVR status, and WebSocket subscriptions.
+An MCP (Model Context Protocol) server that exposes UniFi Protect's Integration REST API as tools for Claude Code and other MCP clients. Aligned with UniFi Protect API **7.4.119**, with tools covering cameras, lights, sensors, chimes, viewers, sirens, fobs, relays, speakers, bridges, link stations, alarm hubs, arm profiles, live views, files, users, point-of-sale events, NVR status, and WebSocket subscriptions.
 
 ## Prerequisites
 
@@ -382,7 +382,7 @@ These apply when `protect_list_nvrs` reports `featureFlags.useExternalAlarmManag
 | `protect_list_external_arm_profiles` | List the Alarm Manager's arm profiles (pages with `limit`/`offset`) |
 | `protect_get_external_arm_profile` | Get one external arm profile by ID |
 | `protect_create_external_arm_profile` | Create an external arm profile |
-| `protect_update_external_arm_profile` | **DESTRUCTIVE:** Update an external arm profile (requires `confirm: true` to change its schedule, alarms, delays or PIN) |
+| `protect_update_external_arm_profile` | **DESTRUCTIVE:** Update an external arm profile (requires `confirm: true` to change its schedule, alarms, delays or PINs) |
 | `protect_delete_external_arm_profile` | **DESTRUCTIVE:** Delete an external arm profile (requires `confirm: true`) |
 | `protect_arm_external_arm_profile` | Arm one external arm profile |
 | `protect_disarm_external_arm_profile` | **DESTRUCTIVE:** Disarm one external arm profile (requires `confirm: true`) |

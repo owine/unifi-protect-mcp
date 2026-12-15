@@ -134,8 +134,10 @@ export const fobSchema = passthroughObject({
     "Arm-control config, added in 7.3.x (object: enabled, armProfileId, nightProfileId)"
   ),
   keypadSettings: unknownField(
-    "Keypad config, added in 7.3.x (object: beepEnabled, beepVolume). The " +
-      "backlightEnabled/backlightBrightness fields were dropped in 7.3.70."
+    "Keypad config, added in 7.3.x (object: beepEnabled, beepVolume; 7.4.118 adds " +
+      "armIndicatorEnabled, armIndicatorInterval, armIndicatorBrightness, nightIndicatorEnabled, " +
+      "nightIndicatorInterval, nightIndicatorBrightness). The backlightEnabled/backlightBrightness " +
+      "fields were dropped in 7.3.70."
   ),
   wirelessConnectionState: unknownField(
     "Wireless link state (object: signalState { signalQuality, signalStrength }, " +
