@@ -14,7 +14,7 @@ import {
 
 const DAY = { type: "intervals", entries: [{ start: { hour: 22, minute: 0 }, end: { hour: 6, minute: 30 } }] };
 
-/** GET /v1/external/arm-profiles/{id}: the 7.4.99 doc response sample's shape. */
+/** GET /v1/external/arm-profiles/{id}: the 7.4.99 doc response sample's shape (7.4.118 adds arms_without_pin, skips_pin_lockout). */
 const PROFILE = {
   id: "xp1",
   title: "Night",
@@ -29,6 +29,8 @@ const PROFILE = {
   updated_by: "string",
   active_breach_id: 0,
   has_pin: true,
+  arms_without_pin: false,
+  skips_pin_lockout: false,
   activation_delay: 60,
   deactivation_delay: 30,
 };
@@ -68,6 +70,15 @@ describe("external arm profile tools", () => {
 
     it("says when the tools apply", () => {
       expect(configs.get("protect_list_external_arm_profiles")!.description).toContain("featureFlags.useExternalAlarmManager");
+    });
+
+    it("lists the PIN-policy flags added in 7.4.118", () => {
+      for (const name of ["protect_list_external_arm_profiles", "protect_get_external_arm_profile"]) {
+        const description = configs.get(name)!.description!;
+        expect(description).toContain("arms_without_pin");
+        expect(description).toContain("skips_pin_lockout");
+        expect(description).toContain("7.4.118");
+      }
     });
   });
 
@@ -112,6 +123,30 @@ describe("external arm profile tools", () => {
       expectError(await call("protect_create_external_arm_profile", { title: "Night" }));
     });
 
+    it("sends pin_codes (7.4.118) as given", async () => {
+      mockFn(client, "post").mockResolvedValue(PROFILE);
+      const pin_codes = [
+        { title: "Family", code: "1234" },
+        { title: "Guest", code: "5678" },
+      ];
+      expectSuccess(await call("protect_create_external_arm_profile", { title: "Night", pin_codes }), "Night");
+      expect(mockFn(client, "post")).toHaveBeenCalledWith("/external/arm-profiles", { title: "Night", pin_codes });
+    });
+
+    it("refuses pin_code together with pin_codes, even in a dry run", async () => {
+      for (const dryRun of [false, true]) {
+        const result = await call("protect_create_external_arm_profile", {
+          title: "Night",
+          pin_code: "1234",
+          pin_codes: [{ title: "Family", code: "5678" }],
+          dryRun,
+        });
+        expectError(result);
+        expect(result.content[0].text).toContain("pin_codes");
+      }
+      expect(mockFn(client, "post")).not.toHaveBeenCalled();
+    });
+
     it.each([
       ["no title", {}],
       ["an empty title", { title: "" }],
@@ -119,6 +154,9 @@ describe("external arm profile tools", () => {
       ["a negative delay", { title: "x", deactivation_delay: -1 }],
       ["an empty schedule", { title: "x", schedule: {} }],
       ["an empty alarm ID", { title: "x", alarm_ids: [""] }],
+      ["a PIN without a title", { title: "x", pin_codes: [{ code: "1234" }] }],
+      ["a PIN with a blank title", { title: "x", pin_codes: [{ title: "  ", code: "1234" }] }],
+      ["a PIN without a code", { title: "x", pin_codes: [{ title: "Family" }] }],
     ])("rejects %s", (_label, input) => {
       expect(parseInputSchema(configs, "protect_create_external_arm_profile").safeParse(input).success).toBe(false);
     });
@@ -158,9 +196,24 @@ describe("external arm profile tools", () => {
       }
     });
 
+    it("replaces every PIN with confirm, and [] clears them", async () => {
+      mockFn(client, "patch").mockResolvedValue(PROFILE);
+      for (const pin_codes of [[{ title: "Family", code: "1234" }], []]) {
+        const result = await call("protect_update_external_arm_profile", { id: "xp1", settings: { pin_codes }, confirm: true });
+        expect(result.isError).toBeFalsy();
+        expect(mockFn(client, "patch")).toHaveBeenLastCalledWith("/external/arm-profiles/xp1", { pin_codes });
+      }
+    });
+
+    it("gates pin_codes like pin_code: an empty list removes every PIN", () => {
+      expect(EXTERNAL_ARM_PROFILE_CONFIRM_FIELDS).toContain("pin_codes");
+    });
+
     it.each([
       ["empty settings", {}],
       ["a null title", { title: null }],
+      ["pin_code together with pin_codes", { pin_code: "1234", pin_codes: [] }],
+      ["a PIN with a blank title", { pin_codes: [{ title: "", code: "1234" }] }],
     ])("rejects %s", (_label, settings) => {
       expect(parseInputSchema(configs, "protect_update_external_arm_profile").safeParse({ id: "xp1", settings }).success).toBe(false);
     });

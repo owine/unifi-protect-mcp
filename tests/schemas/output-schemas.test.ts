@@ -1137,3 +1137,72 @@ describe("output schemas (7.4.99)", () => {
     expect(externalArmProfileSchema.safeParse({ id: 12345 }).success).toBe(false);
   });
 });
+
+describe("output schemas (7.4.118)", () => {
+  /** GET /v1/external/arm-profiles: captured live 2026-12-15 on 7.4.118. Unset fields are omitted, not null. */
+  const EXTERNAL_ARM_PROFILES_LIVE_7_4_118 = [
+    {
+      id: "01900000-0000-7000-8000-000000000001",
+      title: "Away",
+      alarm_ids: [],
+      created_at: "2026-12-02T16:08:42Z",
+      state: "disarmed",
+      state_set_at: "2026-12-02T16:08:42Z",
+      updated_at: "2026-12-02T16:08:43Z",
+      activation_delay: 60,
+      deactivation_delay: 30,
+      has_pin: false,
+      arms_without_pin: false,
+      skips_pin_lockout: false,
+    },
+    {
+      id: "01900000-0000-7000-8000-000000000002",
+      title: "Night",
+      alarm_ids: [],
+      created_at: "2026-12-02T16:08:42Z",
+      state: "disarmed",
+      state_set_at: "2026-12-02T16:08:42Z",
+      updated_at: "2026-12-02T16:08:43Z",
+      activation_delay: 60,
+      deactivation_delay: 30,
+      has_pin: false,
+      arms_without_pin: false,
+      skips_pin_lockout: false,
+    },
+  ];
+
+  it("external arm profile list schema accepts the live 7.4.118 response", () => {
+    const list = looseOutput(externalArmProfileListOutputSchema);
+    expect(list.safeParse({ result: EXTERNAL_ARM_PROFILES_LIVE_7_4_118 }).success).toBe(true);
+    for (const profile of EXTERNAL_ARM_PROFILES_LIVE_7_4_118) {
+      expect(externalArmProfileSchema.parse(profile)).toEqual(profile);
+    }
+  });
+
+  it("external arm profile schema declares the 7.4.118 PIN-policy flags", () => {
+    expect(Object.keys(externalArmProfileSchema.shape)).toEqual(
+      expect.arrayContaining(["arms_without_pin", "skips_pin_lockout"])
+    );
+  });
+
+  it("fob schema accepts the 7.4.118 doc sample and describes its indicator settings", () => {
+    const sample = {
+      ...FOB_DOC_7_3_70,
+      keypadSettings: {
+        beepEnabled: true,
+        beepVolume: 100,
+        armIndicatorEnabled: true,
+        armIndicatorInterval: 1,
+        armIndicatorBrightness: 1,
+        nightIndicatorEnabled: true,
+        nightIndicatorInterval: 1,
+        nightIndicatorBrightness: 1,
+      },
+    };
+    expect(fobSchema.parse(sample)).toEqual(sample);
+    const description = fobSchema.shape.keypadSettings.description!;
+    for (const field of ["armIndicatorEnabled", "nightIndicatorBrightness"]) {
+      expect(description).toContain(field);
+    }
+  });
+});

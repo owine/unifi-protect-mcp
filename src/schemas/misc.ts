@@ -135,10 +135,11 @@ export const armProfileListOutputSchema = listResultSchema(armProfileSchema);
 export const armProfileOutputSchema = { ...armProfileSchema.shape };
 
 // --- External arm profiles (global Alarm Manager) ---
-// Fields from the 7.4.99 docs: the API passes the alarm manager's own
-// snake_case records through. The live console has none to sample, so the
-// timestamps, documented as strings, stay unknownField in case they arrive as
-// epoch numbers. modelKey appears on /subscribe/updates items.
+// Fields from the 7.4.118 docs: the API passes the alarm manager's own
+// snake_case records through. Live 7.4.118 records send ISO-8601 timestamp
+// strings and omit unset fields (schedule, created_by, active_breach_id, …);
+// the timestamps stay unknownField so an epoch number elsewhere cannot fail a
+// call. modelKey appears on /subscribe/updates items.
 
 export const externalArmProfileSchema = passthroughObject({
   id: idField("External arm profile ID"),
@@ -153,7 +154,13 @@ export const externalArmProfileSchema = passthroughObject({
   ),
   activation_delay: unknownField("Activation delay in seconds (number)"),
   deactivation_delay: unknownField("Deactivation delay in seconds (number)"),
-  has_pin: unknownField("Whether a PIN is set; the PIN itself is not returned (boolean)"),
+  has_pin: unknownField("Whether any PIN is set; the PINs themselves are not returned (boolean)"),
+  arms_without_pin: unknownField(
+    "PIN policy flag, by its name whether arming needs no PIN; the docs give no description (boolean, added in 7.4.118, verified live)"
+  ),
+  skips_pin_lockout: unknownField(
+    "PIN policy flag, by its name whether the PIN-entry lockout is skipped; the docs give no description (boolean, added in 7.4.118, verified live)"
+  ),
   active_breach_id: unknownField("ID of the current breach, if any (number)"),
   created_at: unknownField("Creation time (timestamp)"),
   updated_at: unknownField("Last update time (timestamp)"),

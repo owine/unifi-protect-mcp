@@ -42,15 +42,31 @@ const schedule = z
   .record(z.string(), z.unknown())
   .refine((o) => Object.keys(o).length > 0, "schedule must include at least one day")
   .describe(
-    'Weekly schedule keyed by day (sun, mon, tue, wed, thu, fri, sat). Each day is { type: "intervals", entries: [{ start: { hour, minute }, end: { hour, minute } }] }, the shape the 7.4.99 docs show; other day types are not documented.'
+    'Weekly schedule keyed by day (sun, mon, tue, wed, thu, fri, sat). Each day is { type: "intervals", entries: [{ start: { hour, minute }, end: { hour, minute } }] }, the shape the 7.4.118 docs show; other day types are not documented.'
   );
 
 const alarmIds = z.array(z.string().min(1)).describe("Alarm Manager alarm IDs to associate with the profile");
 
-const pinCode = z.string().describe("PIN code for the profile");
+const pinCode = z.string().describe("Deprecated since 7.4.118: use pin_codes. The profile's single PIN code");
+
+/** 7.4.118: a profile holds several titled PINs; the docs' item sample is { title: "\S", code }. */
+const pinCodes = z
+  .array(
+    z.object({
+      title: z.string().regex(/\S/, "PIN title must not be blank").describe("PIN title, e.g. Family"),
+      code: z.string().describe("PIN code"),
+    })
+  )
+  .describe("PINs that arm and disarm the profile; cannot be sent with pin_code");
+
+const PIN_CONFLICT = "Send either pin_code or pin_codes, not both: pin_code is the deprecated single-PIN form of pin_codes.";
+
+/** The API refuses a body carrying both PIN forms. */
+const hasBothPinForms = (fields: { pin_code?: unknown; pin_codes?: unknown }) =>
+  fields.pin_code !== undefined && fields.pin_codes !== undefined;
 
 const RETURNS =
-  "id, title, state (e.g. disarmed, breached), state_set_at, state_promotion_due_at, alarm_ids[], schedule (sun..sat, each {type, entries[{start, end: {hour, minute}}]}), activation_delay, deactivation_delay (seconds), has_pin (the PIN is not returned), active_breach_id, created_at, updated_at, created_by, updated_by (7.4.99 docs)";
+  "id, title, state (e.g. disarmed, breached), state_set_at, state_promotion_due_at, alarm_ids[], schedule (sun..sat, each {type, entries[{start, end: {hour, minute}}]}), activation_delay, deactivation_delay (seconds), has_pin (the PINs are not returned), arms_without_pin, skips_pin_lockout, active_breach_id, created_at, updated_at, created_by, updated_by; unset fields are omitted (7.4.118 docs, verified live)";
 
 /**
  * Settings that change what the alarm protects, when, or who can disarm it:
@@ -63,6 +79,7 @@ export const EXTERNAL_ARM_PROFILE_CONFIRM_FIELDS = [
   "activation_delay",
   "deactivation_delay",
   "pin_code",
+  "pin_codes",
 ] as const;
 
 // Each gate's confirm input and handler check share one action text.
@@ -122,12 +139,14 @@ export function registerExternalArmProfileTools(
         schedule: schedule.optional(),
         alarm_ids: alarmIds.optional(),
         pin_code: pinCode.nullable().optional(),
+        pin_codes: pinCodes.nullable().optional(),
         dryRun: dryRunInput(),
       },
       outputSchema: externalArmProfileOutputSchema,
       annotations: WRITE,
     },
     async ({ dryRun, ...fields }) => {
+      if (hasBothPinForms(fields)) throw new Error(PIN_CONFLICT);
       const body = definedFields(fields);
       if (dryRun) {
         return formatDryRun("POST", "/external/arm-profiles", body);
@@ -150,11 +169,19 @@ export function registerExternalArmProfileTools(
             deactivation_delay: delay("Deactivation").nullable(),
             schedule: schedule.nullable(),
             alarm_ids: alarmIds.nullable().describe("Alarm IDs to associate; null or [] clears them"),
-            pin_code: pinCode.nullable().describe("PIN code; null clears it"),
+            pin_code: pinCode
+              .nullable()
+              .describe(
+                "Deprecated since 7.4.118: use pin_codes. Sets the PIN of a profile with at most one PIN (more is a conflict); null clears it"
+              ),
+            pin_codes: pinCodes
+              .nullable()
+              .describe("Replaces every PIN of the profile, in order; null or [] clears them. Cannot be sent with pin_code"),
           })
           .partial()
           .loose()
           .refine((o) => Object.keys(o).length > 0, "settings must include at least one field")
+          .refine((o) => !hasBothPinForms(o), PIN_CONFLICT)
           .describe("Partial profile settings to update"),
         confirm: confirmInput(`change ${EXTERNAL_ARM_PROFILE_CONFIRM_FIELDS.join(", ")}`),
         dryRun: dryRunInput(),
