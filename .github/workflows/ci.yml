@@ -77,7 +77,10 @@ jobs:
   test:
     needs: [test-matrix, package, security]
     if: always()
-    runs-on: ubuntu-26.04
+    # A light shell job: ubuntu-slim, the 1-vCPU container runner, whose label
+    # floats and which Renovate deliberately doesn't track. Slim kills a job at
+    # 15 min. Keep the job name; `test` is the required check.
+    runs-on: ubuntu-slim
     timeout-minutes: 5
     steps:
       - name: Verify matrix, package and security succeeded
