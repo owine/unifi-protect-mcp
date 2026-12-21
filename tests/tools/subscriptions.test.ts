@@ -475,6 +475,26 @@ describe("subscription tools", () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
+    // The listen is over but the peer has not answered the close yet: a cancel
+    // then drops the socket, without closing it again or restarting the clock.
+    it("drops the socket when cancelled while waiting for the peer to close", async () => {
+      vi.useFakeTimers();
+      const ws = createMockWebSocket();
+      ws.close.mockImplementation(() => true); // a silent peer: no "close" event follows
+      mockFn(client, "connectWebSocket").mockReturnValue(ws);
+      const controller = new AbortController();
+      const promise = withCallSignal(controller.signal, () => handlers.get("protect_subscribe_events")!({ duration: 1 }));
+      ws.emit("open");
+      await vi.advanceTimersByTimeAsync(1_500);
+      expect(ws.terminate).not.toHaveBeenCalled();
+      controller.abort();
+      const result = await promise;
+      expect(ws.close).toHaveBeenCalledOnce();
+      expect(ws.terminate).toHaveBeenCalledOnce();
+      expect(JSON.parse(result.content[0].text)).toEqual({ messages: [], duration: 1 });
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
     it("stops at once for a call that was cancelled before it started", async () => {
       const ws = createMockWebSocket();
       mockFn(client, "connectWebSocket").mockReturnValue(ws);
