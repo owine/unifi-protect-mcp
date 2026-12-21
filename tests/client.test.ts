@@ -180,6 +180,12 @@ describe("ProtectClient", () => {
       expect(result.mimeType).toBe("application/octet-stream");
     });
 
+    it("returns an empty Buffer when the response has no body", async () => {
+      fetchMock.mockResolvedValue(new Response(null, { headers: { "content-type": "image/jpeg" } }));
+      const result = await client.getBinary("/cameras/1/snapshot");
+      expect(result).toEqual({ data: Buffer.alloc(0), mimeType: "image/jpeg" });
+    });
+
     it("throws on HTTP errors", async () => {
       fetchMock.mockResolvedValue(new Response("Server Error", { status: 500 }));
       await expect(client.getBinary("/cameras/1/snapshot")).rejects.toThrow(
@@ -400,6 +406,21 @@ describe("ProtectClient", () => {
       expect(fetchMock).toHaveBeenCalledOnce();
     });
 
+    // The call can be cancelled after the 429 arrives but before the wait
+    // starts. An abort listener added then never fires, so without its own
+    // check the wait would run out and a cancelled write would be sent again.
+    it("does not send again when the call was cancelled before the wait started", async () => {
+      const controller = new AbortController();
+      const reason = new DOMException("This operation was aborted", "AbortError");
+      const cancelledOnDiscard = new Response(
+        new ReadableStream({ cancel: () => { controller.abort(reason); } }),
+        { status: 429, headers: { "retry-after": "0" } }
+      );
+      fetchMock.mockResolvedValueOnce(cancelledOnDiscard).mockResolvedValueOnce(ok({}));
+      await expect(withCallSignal(controller.signal, () => client.patch("/cameras/c1", { name: "x" }))).rejects.toBe(reason);
+      expect(fetchMock).toHaveBeenCalledOnce();
+    });
+
     it("does not retry other errors", async () => {
       mockFetch("Not Found", { status: 404, contentType: "text/plain" });
       await expect(client.get("/nvrs")).rejects.toThrow("HTTP 404");
@@ -578,6 +599,13 @@ describe("ProtectClient", () => {
       await expect(client.get("/nvrs")).rejects.toThrow(
         "fetch failed: connect ECONNREFUSED 192.168.1.1:443; connect ECONNREFUSED ::1:443"
       );
+    });
+
+    // An AggregateError may hold any value, not only Errors.
+    it("names reasons that are not Error objects", async () => {
+      const cause = Object.assign(new AggregateError(["connect timed out", 42], ""), { code: "ETIMEDOUT" });
+      fetchMock.mockRejectedValue(new TypeError("fetch failed", { cause }));
+      await expect(client.get("/nvrs")).rejects.toThrow(/^fetch failed: connect timed out; 42$/);
     });
 
     it("falls back to the cause's code when no reason has a message", async () => {
@@ -817,6 +845,11 @@ describe("ProtectClient", () => {
       await expect(new ProtectClient(connectorConfig).get("/nvrs")).rejects.toThrow(
         /Cloud Connector could not reach the console; check that it is online\)$/
       );
+    });
+
+    it("adds no hint to a status it has no explanation for", async () => {
+      mockFetch("Server Error", { status: 500, contentType: "text/plain" });
+      await expect(new ProtectClient(connectorConfig).get("/nvrs")).rejects.toThrow(/^HTTP 500: Server Error$/);
     });
 
     it("adds no connector hint to a local console's 403 or 502", async () => {
