@@ -32,18 +32,18 @@ describe("system tools", () => {
   });
 
   describe("protect_list_nvrs", () => {
-    // Real 7.3.70 response shape: /nvrs returns a SINGLE object, not an array.
+    // 7.3.70 response shape: /nvrs returns a SINGLE object, not an array.
     const nvr = {
-      id: "67f5751003927603e40003ec",
+      id: "65a000000000000000000001",
       modelKey: "nvr",
-      name: "Melrose NVR Pro",
+      name: "Example NVR Pro",
       type: "UNVR-PRO",
-      guid: "10b3fc63-28eb-4f7e-b8de-7579cd609cf5",
-      mac: "0CEA1447C0A4",
+      guid: "33333333-3333-4333-b333-333333333333",
+      mac: "02A1B2C3D4E0",
       doorbellSettings: {
         defaultMessageText: "WELCOME",
         defaultMessageResetTimeoutMs: 60000,
-        customMessages: ["Please Leave Delivery at Door"],
+        customMessages: ["Please Leave Packages at Desk"],
         customImages: [],
       },
       armMode: {
@@ -60,7 +60,7 @@ describe("system tools", () => {
     it("returns the single NVR object on success", async () => {
       mockFn(client, "get").mockResolvedValue(nvr);
       const result = await handlers.get("protect_list_nvrs")!({});
-      expectSuccess(result, "Melrose NVR Pro");
+      expectSuccess(result, "Example NVR Pro");
       expect(mockFn(client, "get")).toHaveBeenCalledWith("/nvrs");
       // Object responses are passed through as-is, not wrapped under `result`
       expect(result.structuredContent).toEqual(nvr);

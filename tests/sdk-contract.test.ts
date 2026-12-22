@@ -321,7 +321,7 @@ function minimalArgs(schema: { properties?: Record<string, Record<string, unknow
     if ("const" in prop) args[key] = prop.const;
     else if (Array.isArray(prop.enum)) args[key] = prop.enum[0];
     else if (prop.type === "number" || prop.type === "integer") args[key] = prop.minimum ?? 1;
-    else args[key] = "6805169300863503e4032252";
+    else args[key] = "65a000000000000000000008";
   }
   return args;
 }

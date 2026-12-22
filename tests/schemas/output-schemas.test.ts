@@ -33,10 +33,10 @@ import { posTransactionOutputSchema } from "../../src/schemas/pos.js";
 import { looseOutput } from "../../src/schemas/common.js";
 
 /**
- * Samples below are REAL UniFi Protect Integration API responses captured from
- * a live console running 7.3.47 (2026-09-14), trimmed to representative shape,
- * and re-verified against 7.3.70 (2026-10-12): the chime and liveview samples
- * were re-captured live on 7.3.70.
+ * Samples below use synthetic values in the shape of UniFi Protect Integration
+ * API responses, verified against a live console running 7.3.47 (2026-09-14)
+ * and trimmed to the representative fields, then re-verified against 7.3.70
+ * (2026-10-12), the chime and liveview samples included.
  * Device types with no instances on the console (light, sensor, siren, fob,
  * relay, viewer, speaker, bridge, link station, alarm hub, arm profile, file,
  * POS) use the verbatim published doc response samples (7.3.70 docs where the
@@ -536,11 +536,11 @@ const LINKSTATION_DOC_7_3_70 = {
 };
 
 describe("output schemas (verified against live 7.3.47 responses, re-verified 7.3.70)", () => {
-  it("camera schema accepts a real camera response with a typed lcdMessage", () => {
+  it("camera schema accepts a camera response with a typed lcdMessage", () => {
     const sample = {
-      id: "683f6e44001d1603e4320bd8",
-      mac: "1C6A1B86607D",
-      name: "Doorbell",
+      id: "65a000000000000000000005",
+      mac: "02A1B2C3D4E1",
+      name: "Entryway",
       modelKey: "camera",
       state: "CONNECTED",
       activePatrolSlot: null,
@@ -560,7 +560,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
         videoModes: ["default", "sport", "slowShutter"],
       },
       // The live null-trap: resetAt is null when the message has no expiry.
-      lcdMessage: { type: "CUSTOM_MESSAGE", resetAt: null, text: "1317 W Melrose Please Ring" },
+      lcdMessage: { type: "CUSTOM_MESSAGE", resetAt: null, text: "Visitors Please Ring Above" },
       ledSettings: { floodLed: true, isEnabled: true, welcomeLed: true },
       osdSettings: {
         isDateEnabled: true,
@@ -605,15 +605,15 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     expect(z.object(rtspStreamOutputSchema).safeParse(sample).success).toBe(true);
   });
 
-  it("nvr schema accepts a real /nvrs response (single object, armMode disabled)", () => {
+  it("nvr schema accepts a /nvrs response (single object, armMode disabled)", () => {
     const sample = {
-      id: "67f5751003927603e40003ec",
+      id: "65a000000000000000000001",
       modelKey: "nvr",
-      name: "Melrose NVR Pro",
+      name: "Example NVR Pro",
       doorbellSettings: {
         defaultMessageText: "WELCOME",
         defaultMessageResetTimeoutMs: 60000,
-        customMessages: ["Please Leave Delivery at Door"],
+        customMessages: ["Please Leave Packages at Desk"],
         customImages: [],
       },
       armMode: {
@@ -639,7 +639,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
 
   it("nvr schema accepts explicit null doorbellSettings and armMode", () => {
     const result = nvrSchema.safeParse({
-      id: "67f5751003927603e40003ec",
+      id: "65a000000000000000000001",
       modelKey: "nvr",
       doorbellSettings: null,
       armMode: null,
@@ -647,25 +647,25 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     expect(result.success).toBe(true);
   });
 
-  it("user schema accepts a real user AND a null-bearing service account", () => {
+  it("user schema accepts a user AND a null-bearing service account", () => {
     expect(() =>
       userSchema.parse({
-        id: "67f575af01647603e4000405",
+        id: "65a000000000000000000002",
         modelKey: "user",
-        name: "Oliver Wine",
-        firstName: "Oliver",
-        lastName: "Wine",
-        email: "ow@example.com",
-        ucoreUserId: "fe92f806-6942-4b59-8be2-66950701cdfa",
+        name: "Jordan Reed",
+        firstName: "Jordan",
+        lastName: "Reed",
+        email: "jordanr@example.com",
+        ucoreUserId: "11111111-1111-4111-8111-111111111111",
       })
     ).not.toThrow();
     // The trap: integration/service accounts return explicit nulls.
     expect(() =>
       userSchema.parse({
-        id: "698cf0c202244b03e41cf869",
+        id: "65a000000000000000000003",
         modelKey: "user",
-        name: "UniFi Protect MCP (owine)",
-        firstName: "UniFi Protect MCP (owine)",
+        name: "UniFi Protect MCP (admin)",
+        firstName: "UniFi Protect MCP (admin)",
         lastName: null,
         email: null,
         ucoreUserId: null,
@@ -673,46 +673,46 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     ).not.toThrow();
   });
 
-  it("ulp user schema accepts a real ulp-user response (incl. empty-string lastName)", () => {
+  it("ulp user schema accepts a ulp-user response (incl. empty-string lastName)", () => {
     expect(() =>
       ulpUserSchema.parse({
-        id: "222eb570-10db-4636-bc06-fff0ec31f0ac",
+        id: "55555555-5555-4555-b555-555555555555",
         modelKey: "ulpUser",
-        firstName: "scrypted",
+        firstName: "recorder",
         lastName: "",
-        fullName: "scrypted",
+        fullName: "recorder",
         status: "ACTIVE",
       })
     ).not.toThrow();
   });
 
-  it("liveview schema accepts a real liveview response (slots use cameras[])", () => {
+  it("liveview schema accepts a liveview response (slots use cameras[])", () => {
     const sample = {
-      id: "6803d7bd032e3503e40061ea",
+      id: "65a00000000000000000000a",
       modelKey: "liveview",
       name: "Default",
       isDefault: true,
       isGlobal: true,
       layout: 6,
-      owner: "67f575af01647603e4000405",
+      owner: "65a000000000000000000002",
       slots: [
-        { cameras: ["6805169300863503e4032252"], cycleInterval: 10, cycleMode: "time" },
-        { cameras: ["680516a200d63503e4032305"], cycleInterval: 10, cycleMode: "time" },
+        { cameras: ["65a000000000000000000008"], cycleInterval: 10, cycleMode: "time" },
+        { cameras: ["65a000000000000000000009"], cycleInterval: 10, cycleMode: "time" },
       ],
     };
     expect(() => liveviewSchema.parse(sample)).not.toThrow();
   });
 
-  it("liveview schema accepts a real liveview response (captured live 7.3.70)", () => {
+  it("liveview schema accepts the 7.3.70 liveview response (shape verified live)", () => {
     const sample = {
-      id: "6803d7bd032e3503e40061ea",
+      id: "65a00000000000000000000a",
       modelKey: "liveview",
       name: "Default",
       isDefault: true,
       isGlobal: true,
-      owner: "67f575af01647603e4000405",
+      owner: "65a000000000000000000002",
       layout: 6,
-      slots: [{ cameras: ["6805169300863503e4032252"], cycleMode: "time", cycleInterval: 10 }],
+      slots: [{ cameras: ["65a000000000000000000008"], cycleMode: "time", cycleInterval: 10 }],
     };
     expect(liveviewSchema.parse(sample)).toEqual(sample);
   });
@@ -721,21 +721,21 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     expect(liveviewSchema.safeParse({ id: "x", slots: null }).success).toBe(true);
   });
 
-  it("chime schema accepts a real chime response (verified live 7.3.70)", () => {
+  it("chime schema accepts a chime response (verified live 7.3.70)", () => {
     const sample = {
-      id: "681ae63102e89003e4003d1e",
+      id: "65a00000000000000000000b",
       modelKey: "chime",
       state: "CONNECTED",
-      name: "Chime Kitchen",
+      name: "Chime Hallway",
       type: "UP Chime PoE",
-      guid: "caf4395d-53d6-4a67-93fb-69c7dd879c93",
-      mac: "F4E2C6775C9F",
-      cameraIds: ["683f6e44001d1603e4320bd8"],
+      guid: "44444444-4444-4444-9444-444444444444",
+      mac: "02A1B2C3D4E3",
+      cameraIds: ["65a000000000000000000005"],
       ringSettings: [
         {
-          cameraId: "683f6e44001d1603e4320bd8",
+          cameraId: "65a000000000000000000005",
           volume: 80,
-          ringtoneId: "67f575aa00427603e40003f1",
+          ringtoneId: "65a000000000000000000004",
           repeatTimes: 1,
         },
       ],
@@ -787,30 +787,30 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
   });
 
   it("file schemas accept live 7.3.70 upload + list records (incl. undocumented fields)", () => {
-    // Captured live 2026-10-12: the upload response, then the derived preview
+    // Shape verified live 2026-10-12: the upload response, then the derived preview
     // asset Protect created ~2s later. id/size/createdAt/updatedAt/metadata are
     // not in the docs.
     const uploaded = {
       type: "animations",
-      name: "b12dd210-c666-11b1-0bc9-d3fce587eec3.png",
+      name: "66666666-6666-1166-0666-666666666666.png",
       originalName: "mcp-upload-test.gif.png",
-      path: "/srv/unifi-protect/storage/animations/b12dd210-c666-11b1-0bc9-d3fce587eec3.png",
+      path: "/srv/unifi-protect/storage/animations/66666666-6666-1166-0666-666666666666.png",
       size: 102,
       createdAt: "2026-10-12T17:59:39.092Z",
       updatedAt: "2026-10-12T17:59:39.092Z",
       metadata: {},
-      id: "b12dd210-c666-11b1-0bc9-d3fce587eec3.png",
+      id: "66666666-6666-1166-0666-666666666666.png",
     };
     const preview = {
       type: "animations",
-      name: "b12dd210-c666-11b1-0bc9-d3fce587eec3.png.gif",
-      originalName: "b12dd210-c666-11b1-0bc9-d3fce587eec3.png.gif",
-      path: "/srv/unifi-protect/storage/animations/b12dd210-c666-11b1-0bc9-d3fce587eec3.png.gif",
+      name: "66666666-6666-1166-0666-666666666666.png.gif",
+      originalName: "66666666-6666-1166-0666-666666666666.png.gif",
+      path: "/srv/unifi-protect/storage/animations/66666666-6666-1166-0666-666666666666.png.gif",
       size: 1218,
       createdAt: "2026-10-12T17:59:41.607Z",
       updatedAt: "2026-10-12T17:59:41.619Z",
       metadata: {},
-      id: "b12dd210-c666-11b1-0bc9-d3fce587eec3.png.gif",
+      id: "66666666-6666-1166-0666-666666666666.png.gif",
     };
     expect(z.object(fileOutputSchema).parse(uploaded)).toEqual(uploaded);
     expect(z.object(fileListOutputSchema).parse({ result: [uploaded, preview] })).toEqual({
@@ -872,64 +872,64 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
 
   // --- Fields added in Protect 7.3.x ---
 
-  it("camera schema accepts the 7.3.x type/guid pair (captured live 7.3.47)", () => {
+  it("camera schema accepts the 7.3.x type/guid pair (shape verified live 7.3.47)", () => {
     const parsed = cameraSchema.parse({
-      id: "6803e86a017e3503e4006b50",
+      id: "65a000000000000000000006",
       modelKey: "camera",
       state: "CONNECTED",
-      name: "Front Camera",
+      name: "North Camera",
       type: "UVC G6 Turret",
-      guid: "be9d8e45-62a8-ae84-8b23-71723c7decaf",
-      mac: "84784824E645",
+      guid: "22222222-2222-a222-8222-222222222222",
+      mac: "02A1B2C3D4E2",
     });
     expect(parsed.type).toBe("UVC G6 Turret");
-    expect(parsed.guid).toBe("be9d8e45-62a8-ae84-8b23-71723c7decaf");
+    expect(parsed.guid).toBe("22222222-2222-a222-8222-222222222222");
   });
 
   it("guid is a model identifier, not a device identity (two units, one guid)", () => {
-    // Captured live 7.3.47: distinct cameras of the same model share a guid.
+    // Verified live 7.3.47: distinct cameras of the same model share a guid.
     // This is documented in the schema description; the test pins the fact so a
     // future edit cannot quietly re-describe guid as unique per device.
-    const shared = "be9d8e45-62a8-ae84-8b23-71723c7decaf";
-    const a = cameraSchema.parse({ id: "6803e86a017e3503e4006b50", guid: shared });
-    const b = cameraSchema.parse({ id: "68d5eab800308d03e40321f9", guid: shared });
+    const shared = "22222222-2222-a222-8222-222222222222";
+    const a = cameraSchema.parse({ id: "65a000000000000000000006", guid: shared });
+    const b = cameraSchema.parse({ id: "65a000000000000000000007", guid: shared });
     expect(a.guid).toBe(b.guid);
     expect(a.id).not.toBe(b.id);
   });
 
-  it("nvr schema accepts the 7.3.x type/guid/mac fields (captured live 7.3.47)", () => {
+  it("nvr schema accepts the 7.3.x type/guid/mac fields (shape verified live 7.3.47)", () => {
     const parsed = nvrSchema.parse({
-      id: "67f5751003927603e40003ec",
+      id: "65a000000000000000000001",
       modelKey: "nvr",
-      name: "Melrose NVR Pro",
+      name: "Example NVR Pro",
       type: "UNVR-PRO",
-      guid: "10b3fc63-28eb-4f7e-b8de-7579cd609cf5",
-      mac: "0CEA1447C0A4",
+      guid: "33333333-3333-4333-b333-333333333333",
+      mac: "02A1B2C3D4E0",
     });
-    expect(parsed.mac).toBe("0CEA1447C0A4");
+    expect(parsed.mac).toBe("02A1B2C3D4E0");
   });
 
   it("ulp user schema accepts the 7.3.x email field, incl. a service account", () => {
-    // Captured live 7.3.47: service accounts return "" rather than null here,
+    // Verified live 7.3.47: service accounts return "" rather than null here,
     // but nullableString must tolerate both.
     expect(() =>
       ulpUserSchema.parse({
-        id: "fe92f806-6942-4b59-8be2-66950701cdfa",
+        id: "11111111-1111-4111-8111-111111111111",
         modelKey: "ulpUser",
-        firstName: "Oliver",
-        lastName: "Wine",
-        fullName: "Oliver Wine",
-        email: "ow@mroliverwine.com",
+        firstName: "Jordan",
+        lastName: "Reed",
+        fullName: "Jordan Reed",
+        email: "jordanr@example.com",
         status: "ACTIVE",
       })
     ).not.toThrow();
     expect(() =>
       ulpUserSchema.parse({
-        id: "222eb570-10db-4636-bc06-fff0ec31f0ac",
+        id: "55555555-5555-4555-b555-555555555555",
         modelKey: "ulpUser",
-        firstName: "scrypted",
+        firstName: "recorder",
         lastName: "",
-        fullName: "scrypted",
+        fullName: "recorder",
         email: "",
         status: "ACTIVE",
       })
@@ -1050,19 +1050,19 @@ describe("looseOutput", () => {
 });
 
 describe("output schemas (7.4.99)", () => {
-  it("nvr schema accepts a real 7.4.99 /nvrs response with featureFlags (captured live 2026-11-15)", () => {
+  it("nvr schema accepts the 7.4.99 /nvrs response with featureFlags (shape verified live 2026-11-15)", () => {
     const sample = {
-      id: "67f5751003927603e40003ec",
+      id: "65a000000000000000000001",
       modelKey: "nvr",
-      name: "Melrose NVR Pro",
+      name: "Example NVR Pro",
       type: "UNVR-PRO",
-      guid: "10b3fc63-28eb-4f7e-b8de-7579cd609cf5",
-      mac: "0CEA1447C0A4",
+      guid: "33333333-3333-4333-b333-333333333333",
+      mac: "02A1B2C3D4E0",
       featureFlags: { useExternalAlarmManager: true },
       doorbellSettings: {
         defaultMessageText: "WELCOME",
         defaultMessageResetTimeoutMs: 60000,
-        customMessages: ["Please Leave Delivery at Door"],
+        customMessages: ["Please Leave Packages at Desk"],
         customImages: [],
       },
       armMode: {
@@ -1139,10 +1139,10 @@ describe("output schemas (7.4.99)", () => {
 });
 
 describe("output schemas (7.4.118)", () => {
-  /** GET /v1/external/arm-profiles: captured live 2026-12-15 on 7.4.118. Unset fields are omitted, not null. */
+  /** GET /v1/external/arm-profiles: shape verified live 2026-12-15 on 7.4.118. Unset fields are omitted, not null. */
   const EXTERNAL_ARM_PROFILES_LIVE_7_4_118 = [
     {
-      id: "01a23783-ecfc-748f-bc8a-ed658c68cbb4",
+      id: "01900000-0000-7000-8000-000000000001",
       title: "Away",
       alarm_ids: [],
       created_at: "2026-12-02T16:08:42Z",
@@ -1156,7 +1156,7 @@ describe("output schemas (7.4.118)", () => {
       skips_pin_lockout: false,
     },
     {
-      id: "01a23783-ee3c-752c-be47-542a02239625",
+      id: "01900000-0000-7000-8000-000000000002",
       title: "Night",
       alarm_ids: [],
       created_at: "2026-12-02T16:08:42Z",

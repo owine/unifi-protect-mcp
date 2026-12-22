@@ -61,7 +61,7 @@ describe("liveview tools", () => {
     owner: "user1",
     layout: 4,
     slots: [
-      { cameras: ["6805169300863503e4032252"], cycleMode: "time", cycleInterval: 10 },
+      { cameras: ["65a000000000000000000008"], cycleMode: "time", cycleInterval: 10 },
     ],
   };
 

@@ -195,10 +195,10 @@ describe("subscription tools", () => {
   });
 
   describe("protect_subscribe_updates", () => {
-    // Captured live on 7.4.99 (modelKeys=camera,nvr,chime,event): an update
+    // Shape verified live on 7.4.99 (modelKeys=camera,nvr,chime,event): an update
     // carries only the changed fields beside id and modelKey.
     const LIVE_UPDATE = {
-      item: { cameraIds: ["683f6e44001d1603e4320bd8"], id: "6816ad3b0164f003e42a7e44", modelKey: "chime" },
+      item: { cameraIds: ["65a000000000000000000005"], id: "65a00000000000000000000c", modelKey: "chime" },
       type: "update",
     };
 
@@ -215,7 +215,7 @@ describe("subscription tools", () => {
       }, 10);
 
       const result = await promise;
-      expectSuccess(result, "6816ad3b0164f003e42a7e44");
+      expectSuccess(result, "65a00000000000000000000c");
       expect(mockFn(client, "connectWebSocket")).toHaveBeenCalledWith(
         "/subscribe/updates?modelKeys=camera,externalArmProfile,linkStation",
         expect.objectContaining({ maxPayload: expect.any(Number) })

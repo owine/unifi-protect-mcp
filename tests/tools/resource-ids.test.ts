@@ -14,8 +14,8 @@ import { registerAllTools } from "../../src/tools/index.js";
 const { server, configs } = createMockServer();
 registerAllTools(server, createMockClient(), false);
 
-const OBJECT_ID = "6805169300863503e4032252";
-const UUID = "65f0c58c-45ba-4361-be01-fa19d4474e0a";
+const OBJECT_ID = "65a000000000000000000008";
+const UUID = "77777777-7777-4777-b777-777777777777";
 const HOSTILE = [".", "..", "", "a/b", "../nvrs", "a?force=true", "a#b", "%2e%2e", "a\\b", "a b"];
 
 // Every input that names a Protect resource by ID; the webhook ID is
