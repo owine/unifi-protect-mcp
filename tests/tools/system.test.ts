@@ -32,7 +32,7 @@ describe("system tools", () => {
   });
 
   describe("protect_list_nvrs", () => {
-    // Real 7.3.70 response shape: /nvrs returns a SINGLE object, not an array.
+    // 7.3.70 response shape: /nvrs returns a SINGLE object, not an array.
     const nvr = {
       id: "65a000000000000000000001",
       modelKey: "nvr",

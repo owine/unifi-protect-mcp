@@ -195,7 +195,7 @@ describe("subscription tools", () => {
   });
 
   describe("protect_subscribe_updates", () => {
-    // Captured live on 7.4.99 (modelKeys=camera,nvr,chime,event): an update
+    // Shape verified live on 7.4.99 (modelKeys=camera,nvr,chime,event): an update
     // carries only the changed fields beside id and modelKey.
     const LIVE_UPDATE = {
       item: { cameraIds: ["65a000000000000000000005"], id: "65a00000000000000000000c", modelKey: "chime" },

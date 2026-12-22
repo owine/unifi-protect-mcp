@@ -33,10 +33,10 @@ import { posTransactionOutputSchema } from "../../src/schemas/pos.js";
 import { looseOutput } from "../../src/schemas/common.js";
 
 /**
- * Samples below are REAL UniFi Protect Integration API responses captured from
- * a live console running 7.3.47 (2026-09-14), trimmed to representative shape,
- * and re-verified against 7.3.70 (2026-10-12): the chime and liveview samples
- * were re-captured live on 7.3.70.
+ * Samples below use synthetic values in the shape of UniFi Protect Integration
+ * API responses, verified against a live console running 7.3.47 (2026-09-14)
+ * and trimmed to the representative fields, then re-verified against 7.3.70
+ * (2026-10-12), the chime and liveview samples included.
  * Device types with no instances on the console (light, sensor, siren, fob,
  * relay, viewer, speaker, bridge, link station, alarm hub, arm profile, file,
  * POS) use the verbatim published doc response samples (7.3.70 docs where the
@@ -536,7 +536,7 @@ const LINKSTATION_DOC_7_3_70 = {
 };
 
 describe("output schemas (verified against live 7.3.47 responses, re-verified 7.3.70)", () => {
-  it("camera schema accepts a real camera response with a typed lcdMessage", () => {
+  it("camera schema accepts a camera response with a typed lcdMessage", () => {
     const sample = {
       id: "65a000000000000000000005",
       mac: "02A1B2C3D4E1",
@@ -605,7 +605,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     expect(z.object(rtspStreamOutputSchema).safeParse(sample).success).toBe(true);
   });
 
-  it("nvr schema accepts a real /nvrs response (single object, armMode disabled)", () => {
+  it("nvr schema accepts a /nvrs response (single object, armMode disabled)", () => {
     const sample = {
       id: "65a000000000000000000001",
       modelKey: "nvr",
@@ -647,7 +647,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     expect(result.success).toBe(true);
   });
 
-  it("user schema accepts a real user AND a null-bearing service account", () => {
+  it("user schema accepts a user AND a null-bearing service account", () => {
     expect(() =>
       userSchema.parse({
         id: "65a000000000000000000002",
@@ -673,7 +673,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     ).not.toThrow();
   });
 
-  it("ulp user schema accepts a real ulp-user response (incl. empty-string lastName)", () => {
+  it("ulp user schema accepts a ulp-user response (incl. empty-string lastName)", () => {
     expect(() =>
       ulpUserSchema.parse({
         id: "55555555-5555-4555-b555-555555555555",
@@ -686,7 +686,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     ).not.toThrow();
   });
 
-  it("liveview schema accepts a real liveview response (slots use cameras[])", () => {
+  it("liveview schema accepts a liveview response (slots use cameras[])", () => {
     const sample = {
       id: "65a00000000000000000000a",
       modelKey: "liveview",
@@ -703,7 +703,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     expect(() => liveviewSchema.parse(sample)).not.toThrow();
   });
 
-  it("liveview schema accepts a real liveview response (captured live 7.3.70)", () => {
+  it("liveview schema accepts the 7.3.70 liveview response (shape verified live)", () => {
     const sample = {
       id: "65a00000000000000000000a",
       modelKey: "liveview",
@@ -721,7 +721,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     expect(liveviewSchema.safeParse({ id: "x", slots: null }).success).toBe(true);
   });
 
-  it("chime schema accepts a real chime response (verified live 7.3.70)", () => {
+  it("chime schema accepts a chime response (verified live 7.3.70)", () => {
     const sample = {
       id: "65a00000000000000000000b",
       modelKey: "chime",
@@ -787,7 +787,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
   });
 
   it("file schemas accept live 7.3.70 upload + list records (incl. undocumented fields)", () => {
-    // Captured live 2026-10-12: the upload response, then the derived preview
+    // Shape verified live 2026-10-12: the upload response, then the derived preview
     // asset Protect created ~2s later. id/size/createdAt/updatedAt/metadata are
     // not in the docs.
     const uploaded = {
@@ -872,7 +872,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
 
   // --- Fields added in Protect 7.3.x ---
 
-  it("camera schema accepts the 7.3.x type/guid pair (captured live 7.3.47)", () => {
+  it("camera schema accepts the 7.3.x type/guid pair (shape verified live 7.3.47)", () => {
     const parsed = cameraSchema.parse({
       id: "65a000000000000000000006",
       modelKey: "camera",
@@ -887,7 +887,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
   });
 
   it("guid is a model identifier, not a device identity (two units, one guid)", () => {
-    // Captured live 7.3.47: distinct cameras of the same model share a guid.
+    // Verified live 7.3.47: distinct cameras of the same model share a guid.
     // This is documented in the schema description; the test pins the fact so a
     // future edit cannot quietly re-describe guid as unique per device.
     const shared = "22222222-2222-a222-8222-222222222222";
@@ -897,7 +897,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
     expect(a.id).not.toBe(b.id);
   });
 
-  it("nvr schema accepts the 7.3.x type/guid/mac fields (captured live 7.3.47)", () => {
+  it("nvr schema accepts the 7.3.x type/guid/mac fields (shape verified live 7.3.47)", () => {
     const parsed = nvrSchema.parse({
       id: "65a000000000000000000001",
       modelKey: "nvr",
@@ -910,7 +910,7 @@ describe("output schemas (verified against live 7.3.47 responses, re-verified 7.
   });
 
   it("ulp user schema accepts the 7.3.x email field, incl. a service account", () => {
-    // Captured live 7.3.47: service accounts return "" rather than null here,
+    // Verified live 7.3.47: service accounts return "" rather than null here,
     // but nullableString must tolerate both.
     expect(() =>
       ulpUserSchema.parse({
@@ -1050,7 +1050,7 @@ describe("looseOutput", () => {
 });
 
 describe("output schemas (7.4.99)", () => {
-  it("nvr schema accepts a real 7.4.99 /nvrs response with featureFlags (captured live 2026-11-15)", () => {
+  it("nvr schema accepts the 7.4.99 /nvrs response with featureFlags (shape verified live 2026-11-15)", () => {
     const sample = {
       id: "65a000000000000000000001",
       modelKey: "nvr",
@@ -1139,7 +1139,7 @@ describe("output schemas (7.4.99)", () => {
 });
 
 describe("output schemas (7.4.118)", () => {
-  /** GET /v1/external/arm-profiles: captured live 2026-12-15 on 7.4.118. Unset fields are omitted, not null. */
+  /** GET /v1/external/arm-profiles: shape verified live 2026-12-15 on 7.4.118. Unset fields are omitted, not null. */
   const EXTERNAL_ARM_PROFILES_LIVE_7_4_118 = [
     {
       id: "01900000-0000-7000-8000-000000000001",
