@@ -31,7 +31,7 @@ If you prefer to build locally:
 ```bash
 git clone https://github.com/owine/unifi-protect-mcp.git
 cd unifi-protect-mcp
-corepack enable   # provides pnpm at the version pinned in package.json
+npm install -g pnpm   # or: brew install pnpm; it switches itself to the version pinned in package.json
 pnpm install
 pnpm run build
 ```
