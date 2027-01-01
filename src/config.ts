@@ -41,7 +41,9 @@ const ConfigSchema = z.object({
           message:
             "UNIFI_PROTECT_HOST must be a hostname or IP with an optional :port (no path); bracket IPv6 addresses, e.g. [2001:db8::1]:443",
         });
-        return z.NEVER;
+        // The issue makes parsing fail, so return a string to keep the
+        // transform's output type stable for consumers.
+        return trimmed;
       }
       return url.host;
     }),
